@@ -19,6 +19,10 @@ export const adSkinBySlot: Partial<Record<string, AdSkin>> = {
   sidebar: { radius: '12px', shadow: 'none', border: '1px solid rgba(0,0,0,0.08)' },
   popup: { radius: '24px' },
   header: { radius: '20px', background: '#FFF9F2' },
+  rail: { radius: '14px' },
+  feature: { radius: '18px' },
+  interstitial: { radius: '20px', shadow: '0 20px 60px rgba(0,0,0,0.5)' },
+  anchor: { radius: '12px', shadow: '0 6px 24px rgba(0,0,0,0.18)' },
 }
 
 /** Merge site default + per-slot override for a slot. */
@@ -26,3 +30,5 @@ export function skinFor(slot: string): AdSkin {
   return { ...adSkin, ...(adSkinBySlot[slot] ?? {}) }
 }
 // junior tweak
+
+

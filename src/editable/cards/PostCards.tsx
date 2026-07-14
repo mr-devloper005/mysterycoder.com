@@ -14,14 +14,36 @@ export function getEditablePostImage(post?: SitePost | null) {
   return mediaUrl || contentImage || logo || '/placeholder.svg?height=900&width=1400'
 }
 
+// Reduce any content payload — rich HTML, entity-encoded HTML, or already-plain text — to
+// a clean plain-text card summary. Card excerpts must never show raw markup regardless of
+// what the content API sends. Two tag-strip passes (before + after entity decode) also catch
+// entity-encoded markup like &lt;p&gt;.
+export function toPlainText(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  return value
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function getEditableExcerpt(post?: SitePost | null, limit = 150) {
   const content = post?.content && typeof post.content === 'object' ? post.content as Record<string, unknown> : {}
   const raw =
     (typeof content.description === 'string' && content.description) ||
     (typeof content.summary === 'string' && content.summary) ||
-    post?.summary ||
+    (typeof post?.summary === 'string' && post.summary) ||
+    (typeof content.body === 'string' && content.body) ||
+    (typeof content.excerpt === 'string' && content.excerpt) ||
     ''
-  const clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  const clean = toPlainText(raw)
   return clean.length > limit ? `${clean.slice(0, limit).trim()}...` : clean
 }
 

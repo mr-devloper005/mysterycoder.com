@@ -8,6 +8,7 @@ import { getMockPostsForTask } from '@/lib/mock-posts'
 import { SITE_CONFIG, type TaskKey } from '@/lib/site-config'
 import type { SitePost } from '@/lib/site-connector'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
+import { toPlainText } from '@/editable/cards/PostCards'
 import { pagesContent } from '@/editable/content/pages.content'
 
 export const revalidate = 3
@@ -30,7 +31,19 @@ const getImage = (post: SitePost) => {
   return media || compactRaw(content.featuredImage) || compactRaw(content.image) || compactRaw(content.thumbnail) || images || ''
 }
 const compactRaw = (value: unknown) => typeof value === 'string' ? value.trim() : ''
-const summaryOf = (post: SitePost) => post.summary || compactRaw(getContent(post).description) || compactRaw(getContent(post).excerpt) || ''
+const summaryOf = (post: SitePost) => {
+  const content = getContent(post)
+  // compactRaw only trims — it does NOT strip HTML — so the raw payload could leak markup
+  // into the card summary. Route every candidate through toPlainText so cards stay plain,
+  // and fall back to the article body when there's no dedicated summary/description.
+  return toPlainText(
+    (typeof post.summary === 'string' && post.summary) ||
+    compactRaw(content.description) ||
+    compactRaw(content.excerpt) ||
+    compactRaw(content.body) ||
+    '',
+  )
+}
 
 const matches = (post: SitePost, query: string, category: string, task: string) => {
   const content = getContent(post)

@@ -8,7 +8,7 @@ import type { HomeTimeSection } from '@/lib/task-data'
 import type { TaskKey } from '@/lib/site-config'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { pagesContent } from '@/editable/content/pages.content'
-import { getEditablePostImage, postHref } from '@/editable/cards/PostCards'
+import { getEditablePostImage, postHref, toPlainText } from '@/editable/cards/PostCards'
 import { EditableHeroCollage } from '@/editable/sections/EditableHeroCollage'
 
 type HomeSectionProps = {
@@ -37,9 +37,11 @@ function getExcerpt(post?: SitePost | null, limit = 130) {
   const raw =
     (typeof content.description === 'string' && content.description) ||
     (typeof content.summary === 'string' && content.summary) ||
-    post?.summary ||
+    (typeof post?.summary === 'string' && post.summary) ||
+    (typeof content.body === 'string' && content.body) ||
+    (typeof content.excerpt === 'string' && content.excerpt) ||
     ''
-  const clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  const clean = toPlainText(raw)
   return clean.length > limit ? `${clean.slice(0, limit).trim()}...` : clean
 }
 

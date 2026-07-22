@@ -4,6 +4,21 @@ import type { SitePost } from '@/lib/site-connector'
 import type { TaskKey } from '@/lib/site-config'
 import { editableDesignContract as dc, editablePalette as pal } from '@/editable/layouts/design-contract'
 
+// The posting API repeats the same asset across `media[]`, `content.images[]`,
+// `content.image`, `content.featuredImage` and `content.logo`. Any surface that
+// collects several of those fields must de-duplicate, otherwise one picture is
+// rendered as a gallery of identical copies (profile logos shown five times,
+// image posts shown four times).
+export function dedupeUrls(urls: Array<string | null | undefined>): string[] {
+  return Array.from(
+    new Set(
+      urls
+        .map((url) => (typeof url === 'string' ? url.trim() : ''))
+        .filter((url) => url.length > 0),
+    ),
+  )
+}
+
 export function getEditablePostImage(post?: SitePost | null) {
   const media = Array.isArray(post?.media) ? post?.media : []
   const mediaUrl = media.find((item) => typeof item?.url === 'string' && item.url)?.url

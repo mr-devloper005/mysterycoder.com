@@ -3,6 +3,7 @@ import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe
 import { buildTaskMetadata } from '@/lib/seo'
 import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
 import { fetchPaginatedTaskPosts, buildPostUrl } from '@/lib/task-data'
+import { dedupeUrls } from '@/editable/cards/PostCards'
 import { getTaskConfig, type TaskKey } from '@/lib/site-config'
 import type { SiteFeedPagination, SitePost } from '@/lib/site-connector'
 import { taskPageMetadata } from '@/config/site.content'
@@ -29,7 +30,9 @@ const getImages = (post: SitePost) => {
   const images = Array.isArray(content.images) ? content.images.filter((url): url is string => typeof url === 'string' && isUrl(url)) : []
   const image = asText(content.image) || asText(content.featuredImage) || asText(content.thumbnail)
   const logo = asText(content.logo)
-  return [...media, ...images, ...(isUrl(image) ? [image] : []), ...(isUrl(logo) ? [logo] : [])].filter(Boolean).slice(0, 8)
+  // Same de-duplication as the detail pages: the API repeats one asset across
+  // media/images/image/logo, which otherwise fills a card gallery with copies.
+  return dedupeUrls([...media, ...images, ...(isUrl(image) ? [image] : []), ...(isUrl(logo) ? [logo] : [])]).slice(0, 8)
 }
 
 const placeholder = '/placeholder.svg?height=900&width=1200'

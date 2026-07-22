@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowUpRight, Bookmark, Building2, Camera, CheckCircle2, Download, ExternalLink, FileText, Globe2, Mail, MapPin, Phone, Star, Tag, UserRound } from 'lucide-react'
 import { buildPostMetadata, buildTaskMetadata } from '@/lib/seo'
 import { fetchArticleComments, fetchTaskPostBySlug, fetchTaskPosts } from '@/lib/task-data'
+import { dedupeUrls } from '@/editable/cards/PostCards'
 import { getTaskConfig, SITE_CONFIG, type TaskKey } from '@/lib/site-config'
 import type { SitePost } from '@/lib/site-connector'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
@@ -46,7 +47,10 @@ const getImages = (post: SitePost) => {
   const media = Array.isArray(post.media) ? post.media.map((item) => item?.url).filter((url): url is string => typeof url === 'string' && isUrl(url)) : []
   const images = Array.isArray(content.images) ? content.images.filter((url): url is string => typeof url === 'string' && isUrl(url)) : []
   const singleImages = ['image', 'featuredImage', 'thumbnail', 'logo', 'avatar'].map((key) => asText(content[key])).filter((url) => url && isUrl(url))
-  return [...media, ...images, ...singleImages].filter(Boolean).slice(0, 12)
+  // De-duplicate: the API ships the same asset in several of these fields, so a
+  // plain concat renders one picture as a gallery of identical copies (and, on
+  // profiles, the logo repeated down the page).
+  return dedupeUrls([...media, ...images, ...singleImages]).slice(0, 12)
 }
 
 const getBody = (post: SitePost) => {
@@ -95,13 +99,19 @@ const formatPlainText = (raw: string) => {
 
 const summaryText = (post: SitePost) => post.summary || asText(getContent(post).description) || asText(getContent(post).excerpt) || ''
 const stripHtml = (value: string) => value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-// Plain-text lead intro, but only when it isn't just a duplicate of the body
-// (some posts store the full HTML body in `summary`, which would render twice).
+// Compare on letters/digits only, so punctuation, casing or a stray keyword
+// paragraph appended by the generator cannot defeat the duplicate check.
+const comparable = (value: string) => stripHtml(value).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+// Plain-text lead intro, but only when it isn't already part of the body. The
+// API commonly returns identical text in `description` and `body`; rendering
+// both is what showed the summary twice on listing and profile pages.
 const leadText = (post: SitePost) => {
   const summary = summaryText(post)
   if (!summary) return ''
   const lead = stripHtml(summary)
-  return lead && lead !== stripHtml(getBody(post)) ? lead : ''
+  if (!lead) return ''
+  const leadKey = comparable(lead)
+  return leadKey && comparable(getBody(post)).includes(leadKey) ? '' : lead
 }
 const categoryOf = (post: SitePost, fallback: string) => asText(getContent(post).category) || post.tags?.[0] || fallback
 const mapSrcFor = (post: SitePost) => {
@@ -364,7 +374,14 @@ function PdfDetail({ post, related }: { post: SitePost; related: SitePost[] }) {
                 <span className="text-sm font-semibold">Document preview</span>
                 <Link href={fileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--tk-accent)] px-4 py-2 text-xs font-semibold text-[var(--tk-on-accent)] transition hover:opacity-90">Download <Download className="h-4 w-4" /></Link>
               </div>
-              <iframe src={`${fileUrl}#toolbar=0&navpanes=0&scrollbar=0`} title={post.title} className="h-[78vh] w-full bg-[var(--tk-raised)]" />
+              {/* min-height as well as the viewport height: a collapsed parent
+                  must never be able to squash the embed to 0px, which is how the
+                  document silently disappeared while the link still worked. */}
+              <iframe src={`${fileUrl}#toolbar=0&navpanes=0&scrollbar=0`} title={post.title} className="h-[78vh] min-h-[520px] w-full bg-[var(--tk-raised)]" />
+              <div className="border-t border-[var(--tk-line)] p-4 text-sm text-[var(--tk-muted)]">
+                Can&apos;t see the document?{' '}
+                <Link href={fileUrl} target="_blank" rel="noreferrer" className="font-semibold text-[var(--tk-accent)] underline">Open it in a new tab</Link>.
+              </div>
             </div>
           ) : null}
         </article>

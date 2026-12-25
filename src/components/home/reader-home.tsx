@@ -138,7 +138,7 @@ export function ReaderHome({
               {trending.map((post) => (
                 <Link
                   key={post.id}
-                  href={`/articles/${post.slug}`}
+                  href={`/article/${post.slug}`}
                   className="w-[140px] shrink-0 snap-start sm:w-[160px]"
                 >
                   <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-neutral-200 shadow-sm">
@@ -167,7 +167,7 @@ export function ReaderHome({
               {featured.map((post) => (
                 <Link
                   key={post.id}
-                  href={`/articles/${post.slug}`}
+                  href={`/article/${post.slug}`}
                   className="w-[140px] shrink-0 snap-start sm:w-[160px]"
                 >
                   <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-white/50 shadow-md ring-1 ring-black/5">
@@ -201,7 +201,7 @@ export function ReaderHome({
               {pathways.slice(0, 4).map((post, index) => (
                 <Link
                   key={post.id}
-                  href={`/articles/${post.slug}`}
+                  href={`/article/${post.slug}`}
                   className={index === 0 ? 'group overflow-hidden rounded-[2rem] border border-[#e8d8c9] bg-[#2f1d16] text-white shadow-[0_24px_70px_rgba(47,29,22,0.18)] md:col-span-2' : 'group overflow-hidden rounded-[2rem] border border-[#e8d8c9] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_18px_48px_rgba(47,29,22,0.10)]'}
                 >
                   <div className={index === 0 ? 'grid gap-0 md:grid-cols-[1fr_0.9fr]' : ''}>
@@ -237,7 +237,7 @@ export function ReaderHome({
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {community.map((post, index) => (
-              <Link key={post.id} href={profilePosts.length ? `/profile/${post.slug}` : `/articles/${post.slug}`} className="group rounded-[2rem] border border-black/[0.06] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_18px_48px_rgba(0,0,0,0.10)]">
+              <Link key={post.id} href={profilePosts.length ? `/profile/${post.slug}` : `/article/${post.slug}`} className="group rounded-[2rem] border border-black/[0.06] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_18px_48px_rgba(0,0,0,0.10)]">
                 <div className="relative h-44 overflow-hidden rounded-[1.4rem] bg-neutral-100">
                   <ContentImage src={getPostImage(post)} alt={post.title} fill className="object-cover transition duration-500 group-hover:scale-105" />
                 </div>

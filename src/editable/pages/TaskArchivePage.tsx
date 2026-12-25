@@ -1,3 +1,6 @@
+import { notFound } from 'next/navigation'
+import { ARCHIVE_PAGE_SIZE } from '@/lib/crawl-feed'
+import { ArchivePagination } from '@/components/seo/crawl-links'
 import Link from 'next/link'
 import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, UserRound } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
@@ -98,7 +101,8 @@ export async function EditableTaskArchiveRoute({
   const page = Math.max(1, Math.floor(Number(resolved.page) || 1))
   const category = resolved.category ? normalizeCategory(resolved.category) : 'all'
   const taskConfig = getTaskConfig(task)
-  const { posts, pagination } = await fetchPaginatedTaskPosts(task, { page, limit: 24, category })
+  const { posts, pagination } = await fetchPaginatedTaskPosts(task, { page, limit: task === 'article' ? ARCHIVE_PAGE_SIZE : 24, category })
+  if (page > 1 && !posts.length) notFound()
   return <TaskArchiveView task={task} posts={posts} pagination={pagination} category={category} basePath={basePath || taskConfig?.route || `/${task}`} />
 }
 
@@ -176,6 +180,7 @@ export function TaskArchiveView({ task, posts, pagination, category, basePath }:
               {pagination.hasNextPage ? <Link href={pageHref(basePath, category, page + 1)} className="rounded-full border border-[var(--tk-line)] px-5 py-2.5 font-medium transition hover:border-[var(--tk-accent)]">Next</Link> : null}
             </nav>
           ) : null}
+          {task === 'article' && category === 'all' && posts.length ? <ArchivePagination page={page} hasNextPage={pagination.hasNextPage} /> : null}
         </section>
       </main>
     </EditableSiteShell>

@@ -10,7 +10,7 @@ export const globalContent = {
   nav: {
     tagline: 'Independent reading platform',
     primaryLinks: [
-      { label: 'Articles', href: '/articles' },
+      { label: 'Articles', href: '/article' },
       { label: 'Visuals', href: '/image-sharing' },
       { label: 'Listings', href: '/listings' },
       { label: 'Contact', href: '/contact' },
@@ -27,7 +27,7 @@ export const globalContent = {
       {
         title: 'Explore',
         links: [
-          { label: 'Articles', href: '/articles' },
+          { label: 'Articles', href: '/article' },
           { label: 'Listings', href: '/listings' },
           { label: 'Images', href: '/image-sharing' },
           { label: 'PDF Library', href: '/pdf' },

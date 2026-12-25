@@ -1,3 +1,4 @@
+import { LatestArticlesSection } from '@/components/seo/crawl-links'
 import type { Metadata } from 'next'
 import { SchemaJsonLd } from '@/components/seo/schema-jsonld'
 import { SITE_CONFIG, type TaskKey } from '@/lib/site-config'
@@ -65,6 +66,7 @@ export default async function HomePage() {
   <Ads slot="sidebar" showLabel eager className="mx-auto w-full" />
 </div>
       <EditableHomeCta />
+      <LatestArticlesSection />
       </main>
     </EditableSiteShell>
   )
